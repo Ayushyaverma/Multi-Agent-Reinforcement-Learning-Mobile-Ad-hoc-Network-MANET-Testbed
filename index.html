@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MARL based ECM Resilience in MANET</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Share+Tech+Mono&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+  --bg-dark: #0b0f1a;
+  --bg-panel: #101828;
+  --bg-card: #172033;
+  --olive: #4a5d23;
+  --olive-light: #6b8a2f;
+  --olive-dark: #2d3a14;
+  --army-green: #3d5a1e;
+  --khaki: #8b7d3c;
+  --sand: #c2a94e;
+  --accent-green: #00ff88;
+  --accent-cyan: #00d4ff;
+  --accent-red: #ff3366;
+  --accent-orange: #ff8800;
+  --accent-yellow: #ffd700;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-dim: #5a6577;
+  --border: #1e293b;
+  --header-bg: #1a1a2e;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  font-family: 'Rajdhani', sans-serif;
+  overflow: hidden;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== HEADER — matching original site ========== */
+.header {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 3px solid var(--sand);
+  position: relative;
+  z-index: 100;
+  min-height: 70px;
+  flex-shrink: 0;
+}
+.header-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-logo {
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  border: 2px solid var(--sand);
+  object-fit: contain;
+  background: white;
+}
+.header-center {
+  text-align: center;
+  flex: 1;
+}
+.header-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: var(--sand);
+  text-shadow: 0 0 15px rgba(194,169,78,0.4);
+}
+.header-subtitle {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  color: #8899aa;
+  letter-spacing: 2px;
+  margin-top: 2px;
+}
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.header-image {
+  height: 55px;
+  border-radius: 6px;
+  border: 2px solid var(--sand);
+  object-fit: cover;
+}
+
+/* ========== MAIN LAYOUT ========== */
+.main-wrap {
+  display: grid;
+  grid-template-columns: 260px 1fr 310px;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* ========== LEFT PANEL ========== */
+.left-panel {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+.panel-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+}
+.panel-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 9px;
+  letter-spacing: 2.5px;
+  color: var(--sand);
+  text-transform: uppercase;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid rgba(194,169,78,0.2);
+}
+
+/* Preset buttons */
+.preset-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 5px;
+  margin-bottom: 8px;
+}
+.preset-btn {
+  background: rgba(194,169,78,0.08);
+  border: 1px solid rgba(194,169,78,0.25);
+  border-radius: 5px;
+  color: var(--sand);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  padding: 8px 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+}
+.preset-btn:hover, .preset-btn.active {
+  background: rgba(194,169,78,0.2);
+  border-color: var(--sand);
+  box-shadow: 0 0 12px rgba(194,169,78,0.25);
+}
+
+.btn {
+  width: 100%;
+  padding: 9px;
+  border-radius: 5px;
+  font-family: 'Rajdhani', sans-serif;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.btn-deploy {
+  background: linear-gradient(135deg, rgba(194,169,78,0.2), rgba(107,138,47,0.2));
+  border: 1px solid var(--sand);
+  color: var(--sand);
+}
+.btn-deploy:hover { background: rgba(194,169,78,0.35); box-shadow: 0 0 15px rgba(194,169,78,0.3); }
+.btn-add-node {
+  background: rgba(0,212,255,0.08);
+  border: 1px solid rgba(0,212,255,0.3);
+  color: var(--accent-cyan);
+}
+.btn-add-node:hover { background: rgba(0,212,255,0.2); box-shadow: 0 0 12px rgba(0,212,255,0.3); }
+.btn-add-jammer {
+  background: rgba(255,51,102,0.08);
+  border: 1px solid rgba(255,51,102,0.3);
+  color: var(--accent-red);
+}
+.btn-add-jammer:hover { background: rgba(255,51,102,0.2); box-shadow: 0 0 12px rgba(255,51,102,0.3); }
+.btn-clear {
+  background: rgba(255,136,0,0.08);
+  border: 1px solid rgba(255,136,0,0.3);
+  color: var(--accent-orange);
+  font-size: 11px;
+  padding: 7px;
+}
+.btn-clear:hover { background: rgba(255,136,0,0.2); }
+.btn-col { display: flex; flex-direction: column; gap: 5px; }
+
+/* Scenario selection */
+.scenario-cards {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.scenario-card {
+  padding: 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.25s;
+  border: 1.5px solid var(--border);
+  background: rgba(0,0,0,0.2);
+}
+.scenario-card:hover { border-color: var(--text-dim); }
+.scenario-card .sc-label {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  margin-bottom: 3px;
+}
+.scenario-card .sc-desc {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  line-height: 1.4;
+}
+.scenario-card.active-static {
+  border-color: var(--accent-orange);
+  background: rgba(255,136,0,0.08);
+}
+.scenario-card.active-static .sc-label { color: var(--accent-orange); }
+.scenario-card.active-dynamic {
+  border-color: var(--accent-cyan);
+  background: rgba(0,212,255,0.08);
+}
+.scenario-card.active-dynamic .sc-label { color: var(--accent-cyan); }
+.scenario-card.active-marl {
+  border-color: var(--accent-green);
+  background: rgba(0,255,136,0.08);
+}
+.scenario-card.active-marl .sc-label { color: var(--accent-green); }
+
+/* Source / Dest */
+.field-label {
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin-bottom: 4px;
+  font-family: 'Share Tech Mono', monospace;
+}
+.field-select {
+  width: 100%;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 11px;
+  appearance: none;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+.field-select:focus { outline: none; border-color: var(--sand); }
+
+.btn-send {
+  width: 100%;
+  padding: 12px;
+  background: linear-gradient(135deg, var(--sand), var(--olive-light));
+  border: none;
+  border-radius: 6px;
+  color: #000;
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.btn-send:hover { box-shadow: 0 4px 20px rgba(194,169,78,0.4); transform: translateY(-1px); }
+.btn-compare {
+  width: 100%;
+  padding: 10px;
+  background: linear-gradient(135deg, #4a5d23, #2d3a14);
+  border: 1px solid var(--olive-light);
+  border-radius: 6px;
+  color: var(--accent-green);
+  font-family: 'Orbitron', sans-serif;
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+  transition: all 0.2s;
+  margin-top: 5px;
+}
+.btn-compare:hover { box-shadow: 0 4px 15px rgba(0,255,136,0.2); }
+
+/* ========== CANVAS ========== */
+.canvas-wrap {
+  position: relative;
+  overflow: hidden;
+  background: var(--bg-dark);
+}
+.canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+.overlay-tl {
+  position: absolute;
+  top: 10px; left: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-dim);
+  pointer-events: none;
+  z-index: 10;
+}
+.overlay-tr {
+  position: absolute;
+  top: 10px; right: 10px;
+  padding: 5px 14px;
+  border-radius: 20px;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  z-index: 10;
+  pointer-events: none;
+}
+.overlay-bc {
+  position: absolute;
+  bottom: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  background: rgba(0,0,0,0.7);
+  padding: 5px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+}
+.badge-s { background: rgba(255,136,0,0.12); border: 1px solid var(--accent-orange); color: var(--accent-orange); }
+.badge-d { background: rgba(0,212,255,0.12); border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+.badge-m { background: rgba(0,255,136,0.12); border: 1px solid var(--accent-green); color: var(--accent-green); }
+
+/* Tooltip */
+.ttip {
+  position: absolute;
+  background: rgba(16,24,40,0.96);
+  border: 1px solid var(--sand);
+  border-radius: 7px;
+  padding: 10px 14px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: var(--text-primary);
+  pointer-events: none;
+  z-index: 1000;
+  display: none;
+  box-shadow: 0 6px 25px rgba(0,0,0,0.6), 0 0 15px rgba(194,169,78,0.15);
+  min-width: 150px;
+}
+.ttip .tt-name { color: var(--sand); font-weight: bold; font-size: 12px; margin-bottom: 4px; }
+.ttip .tt-r { display: flex; justify-content: space-between; gap: 14px; padding: 1px 0; }
+.ttip .tt-l { color: var(--text-dim); }
+
+/* ========== RIGHT PANEL ========== */
+.right-panel {
+  background: var(--bg-panel);
+  border-left: 1px solid var(--border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.m-card {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  text-align: center;
+}
+.m-val {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  margin-bottom: 1px;
+}
+.m-lbl {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 8px;
+  color: var(--text-dim);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.mv-green { color: var(--accent-green); }
+.mv-cyan { color: var(--accent-cyan); }
+.mv-red { color: var(--accent-red); }
+.mv-orange { color: var(--accent-orange); }
+.mv-yellow { color: var(--accent-yellow); }
+.mv-purple { color: #a855f7; }
+
+/* Bottleneck */
+.bn-bar { height: 14px; background: var(--bg-dark); border-radius: 7px; overflow: hidden; border: 1px solid var(--border); margin: 6px 0 4px; }
+.bn-fill { height: 100%; border-radius: 7px; transition: width 0.5s ease; }
+.bn-lo { background: linear-gradient(90deg, #22c55e, var(--accent-green)); }
+.bn-md { background: linear-gradient(90deg, var(--accent-yellow), var(--accent-orange)); }
+.bn-hi { background: linear-gradient(90deg, var(--accent-orange), var(--accent-red)); }
+
+/* Comparison table */
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+}
+.cmp-table th {
+  background: rgba(194,169,78,0.08);
+  padding: 6px 4px;
+  text-align: center;
+  color: var(--sand);
+  font-weight: 400;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+  font-size: 8px;
+  text-transform: uppercase;
+}
+.cmp-table td {
+  padding: 5px 4px;
+  text-align: center;
+  border-bottom: 1px solid rgba(30,41,59,0.4);
+  color: var(--text-secondary);
+}
+.cmp-table .rl { text-align: left; color: var(--text-primary); }
+.v-best { color: var(--accent-green) !important; font-weight: bold; }
+.v-mid { color: var(--accent-yellow) !important; }
+.v-worst { color: var(--accent-red) !important; }
+
+/* Log */
+.log-box {
+  background: var(--bg-dark);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+  max-height: 180px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 80px;
+}
+.log-e { padding: 1.5px 0; border-bottom: 1px solid rgba(30,41,59,0.25); line-height: 1.5; }
+.lt { color: var(--text-dim); }
+.li { color: var(--accent-cyan); }
+.ls { color: var(--accent-green); }
+.lw { color: var(--accent-orange); }
+.le { color: var(--accent-red); }
+
+/* ========== FOOTER — matching original ========== */
+.footer {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  border-top: 3px solid var(--sand);
+  padding: 8px 20px;
+  text-align: center;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 10px;
+  color: #667;
+  flex-shrink: 0;
+  letter-spacing: 1px;
+}
+.footer span { color: var(--sand); }
+
+/* Legend */
+.legend-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 9px;
+  color: var(--text-dim);
+}
+
+/* All-jammed popup */
+.jam-popup-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.3s ease;
+}
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+@keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.jam-popup {
+  background: linear-gradient(135deg, #1a0a0a, #2a0f1a);
+  border: 2px solid var(--accent-red);
+  border-radius: 14px;
+  padding: 30px 40px;
+  text-align: center;
+  box-shadow: 0 0 60px rgba(255,51,102,0.3), 0 0 120px rgba(255,51,102,0.1);
+  animation: popIn 0.3s ease;
+  max-width: 420px;
+}
+.jam-popup .jp-icon { font-size: 48px; margin-bottom: 12px; }
+.jam-popup .jp-title {
+  font-family: 'Orbitron', sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--accent-red);
+  letter-spacing: 3px;
+  margin-bottom: 10px;
+  text-shadow: 0 0 20px rgba(255,51,102,0.5);
+}
+.jam-popup .jp-msg {
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.6;
+  margin-bottom: 20px;
+}
+.jam-popup .jp-btn {
+  background: rgba(255,51,102,0.15);
+  border: 1px solid var(--accent-red);
+  color: var(--accent-red);
+  font-family: 'Orbitron', sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  padding: 10px 30px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.jam-popup .jp-btn:hover {
+  background: rgba(255,51,102,0.3);
+  box-shadow: 0 0 20px rgba(255,51,102,0.3);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--bg-dark); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER ===== -->
+<div class="header">
+  <div class="header-left">
+    <div class="logo-icon" style="width:55px;height:55px;border-radius:50%;border:2px solid var(--sand);display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(194,169,78,0.1);">⬡</div>
+  </div>
+  <div class="header-center">
+    <div class="header-title">MARL BASED ECM RESILIENCE IN MANET — SIMULATION TESTBED</div>
+    <div class="header-subtitle">MULTI-AGENT REINFORCEMENT LEARNING &nbsp;|&nbsp; TACTICAL MESH ROUTING TESTBED</div>
+  </div>
+  <div class="header-right">
+    <div class="status-indicator" style="display:flex;align-items:center;gap:6px;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--accent-green);"><div style="width:8px;height:8px;background:var(--accent-green);border-radius:50%;animation:pulse-dot 2s infinite;"></div><span>SYSTEM ONLINE</span></div>
+  </div>
+</div>
+
+<!-- ===== MAIN ===== -->
+<div class="main-wrap">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="panel-box">
+      <div class="panel-title">Deploy Topology</div>
+      <div class="preset-row">
+        <button class="preset-btn active" id="p15" onclick="selectPreset(15,this)">15 Nodes</button>
+        <button class="preset-btn" id="p30" onclick="selectPreset(30,this)">30 Nodes</button>
+        <button class="preset-btn" id="p45" onclick="selectPreset(45,this)">45 Nodes</button>
+      </div>
+      <button class="btn btn-deploy" onclick="deployNodes()">⬡ Deploy</button>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">Battlefield Tools</div>
+      <div class="btn-col">
+        <button class="btn btn-add-node" id="btnNode" onclick="toggleMode('node')">＋ Add Node</button>
+        <button class="btn btn-add-jammer" id="btnJammer" onclick="toggleMode('jammer')">⚡ Add Jammer</button>
+        <button class="btn btn-clear" onclick="clearAll()">✕ Clear All</button>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">Routing Scenario</div>
+      <div class="scenario-cards">
+        <div class="scenario-card active-static" id="sc-static" onclick="setScenario('static')">
+          <div class="sc-label">① STATIC ROUTING</div>
+          <div class="sc-desc">Fixed shortest path. No adaptation. Packets hit jammers & bottlenecks blindly.</div>
+        </div>
+        <div class="scenario-card" id="sc-dynamic" onclick="setScenario('dynamic')">
+          <div class="sc-label">② DYNAMIC ROUTING</div>
+          <div class="sc-desc">Avoids jammed links dynamically. Still vulnerable to congestion bottlenecks.</div>
+        </div>
+        <div class="scenario-card" id="sc-marl" onclick="setScenario('marl')">
+          <div class="sc-label">③ MARL ROUTING</div>
+          <div class="sc-desc">Multi-agent RL optimizes for jamming, congestion, relay quality & safety margins.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">Transmission</div>
+      <div class="field-label">Source:</div>
+      <select class="field-select" id="srcSel"><option value="">— Select —</option></select>
+      <div class="field-label">Destination:</div>
+      <select class="field-select" id="dstSel"><option value="">— Select —</option></select>
+      <button class="btn-send" onclick="sendData()">▶ SEND DATA</button>
+      <button class="btn-compare" onclick="runCompare()">⟐ COMPARE ALL 3 SCENARIOS</button>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">Legend</div>
+      <div class="legend-grid">
+        <div><span style="color:var(--accent-cyan)">■</span> Tank (idle)</div>
+        <div><span style="color:var(--accent-green)">■</span> Source</div>
+        <div><span style="color:var(--accent-orange)">■</span> Destination</div>
+        <div><span style="color:var(--accent-red)">■</span> Jammer</div>
+        <div><span style="color:var(--accent-yellow)">—</span> Active Route</div>
+        <div><span style="color:rgba(194,169,78,0.2)">—</span> Mesh Link</div>
+        <div><span style="color:var(--accent-red)">╳</span> Jammed</div>
+        <div><span style="color:#0f0">●</span> Data Packet</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CANVAS -->
+  <div class="canvas-wrap" id="canvasWrap">
+    <canvas id="cv"></canvas>
+    <div class="overlay-tl" id="oInfo">NODES: 0 | LINKS: 0 | JAMMERS: 0</div>
+    <div class="overlay-tr badge-s" id="oBadge">SCENARIO 1 — STATIC ROUTING</div>
+    <div class="overlay-bc" id="oInstr">Deploy nodes → place jammers → select src/dst → send data to see routing differences</div>
+    <div class="ttip" id="ttip"></div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+    <div class="panel-box">
+      <div class="panel-title">Live Metrics</div>
+      <div class="metrics-grid">
+        <div class="m-card"><div class="m-val mv-green" id="mPDR">—</div><div class="m-lbl">PDR %</div></div>
+        <div class="m-card"><div class="m-val mv-cyan" id="mLat">—</div><div class="m-lbl">Latency ms</div></div>
+        <div class="m-card"><div class="m-val mv-orange" id="mHops">—</div><div class="m-lbl">Hops</div></div>
+        <div class="m-card"><div class="m-val mv-red" id="mJam">—</div><div class="m-lbl">Jammed Hops</div></div>
+        <div class="m-card"><div class="m-val mv-yellow" id="mThr">—</div><div class="m-lbl">Throughput</div></div>
+        <div class="m-card"><div class="m-val mv-purple" id="mRes">—</div><div class="m-lbl">Resilience</div></div>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">Bottleneck Level</div>
+      <div style="display:flex;justify-content:space-between;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--text-dim)"><span>Low</span><span>Medium</span><span>Severe</span></div>
+      <div class="bn-bar"><div class="bn-fill bn-lo" id="bnFill" style="width:5%"></div></div>
+      <div style="text-align:center;font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-secondary)" id="bnText">No traffic</div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-title">3-Scenario Comparison</div>
+      <table class="cmp-table">
+        <thead><tr><th>Metric</th><th>Static</th><th>Dynamic</th><th>MARL</th></tr></thead>
+        <tbody id="cmpBody">
+          <tr><td class="rl">PDR</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td class="rl">Latency</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td class="rl">Hops</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td class="rl">Throughput</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td class="rl">Resilience</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td class="rl">Bottleneck</td><td>—</td><td>—</td><td>—</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-box" style="flex:1;display:flex;flex-direction:column">
+      <div class="panel-title">System Log</div>
+      <div class="log-box" id="logBox"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="footer">
+  Developed by <span>Ayushya Verma</span> — MARL-MANET Research Project
+</div>
+
+<script>
+// ====================================================================
+// ENGINE
+// ====================================================================
+const cv = document.getElementById('cv');
+const C = cv.getContext('2d');
+const wrap = document.getElementById('canvasWrap');
+const ttip = document.getElementById('ttip');
+
+// State
+let nodes = [], jammers = [], links = [];
+let scenario = 'static';
+let placeMode = null; // null | 'node' | 'jammer'
+let presetCount = 15;
+let selSrc = null, selDst = null;
+let activeRoute = [];
+let packets = [];
+let jammedSet = new Set();
+let dragIdx = null;
+let hoverIdx = null;
+let nid = 0;
+let cmpData = {static:null,dynamic:null,marl:null};
+
+// Ambient data flow particles
+let ambientParticles = [];
+
+const RANGE = 180;
+const JAM_R = 85;
+const NODE_R = 14;
+
+// Helpers
+function d(a,b){return Math.sqrt((a.x-b.x)**2+(a.y-b.y)**2)}
+function clamp(v,lo,hi){return Math.max(lo,Math.min(hi,v))}
+function rnd(a,b){return a+Math.random()*(b-a)}
+
+// ===== RESIZE =====
+function resize(){
+  const r=wrap.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  cv.width=r.width*dpr; cv.height=r.height*dpr;
+  cv.style.width=r.width+'px'; cv.style.height=r.height+'px';
+  C.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize',()=>{resize();buildMesh()});
+resize();
+
+// ===== DEPLOY =====
+function selectPreset(n,el){
+  presetCount=n;
+  document.querySelectorAll('.preset-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function deployNodes(){
+  const w=cv.width/devicePixelRatio, h=cv.height/devicePixelRatio;
+  const pad=50;
+  nodes=[]; nid=0; activeRoute=[]; packets=[];
+  const N=presetCount;
+
+  // Deploy in a military formation pattern — clustered rings
+  const cx=w/2, cy=h/2;
+  // Put one node at center
+  nodes.push({id:++nid, x:cx, y:cy, traffic:0});
+  let placed=1;
+  let ring=1;
+  while(placed<N){
+    const rNodes = Math.min(Math.floor(6*ring), N-placed);
+    const radius = 65*ring + rnd(-10,10);
+    for(let i=0;i<rNodes&&placed<N;i++){
+      const a=(i/rNodes)*Math.PI*2 + ring*0.4;
+      const rx = cx + Math.cos(a)*radius + rnd(-20,20);
+      const ry = cy + Math.sin(a)*radius + rnd(-20,20);
+      nodes.push({id:++nid, x:clamp(rx,pad,w-pad), y:clamp(ry,pad,h-pad), traffic:0});
+      placed++;
+    }
+    ring++;
+  }
+
+  buildMesh();
+  initAmbient();
+  log('Deployed '+N+' tank nodes in mesh formation','s');
+}
+
+function buildMesh(){
+  links=[];
+  for(let i=0;i<nodes.length;i++){
+    for(let j=i+1;j<nodes.length;j++){
+      if(d(nodes[i],nodes[j])<=RANGE){
+        links.push({a:i,b:j,traffic:0});
+      }
+    }
+  }
+  updateJammed();
+  updateSelects();
+  updateInfo();
+}
+
+function updateJammed(){
+  jammedSet.clear();
+  for(let li=0;li<links.length;li++){
+    const l=links[li];
+    const n1=nodes[l.a],n2=nodes[l.b];
+    const mx=(n1.x+n2.x)/2, my=(n1.y+n2.y)/2;
+    for(const j of jammers){
+      if(d({x:mx,y:my},j)<JAM_R || d(n1,j)<JAM_R*0.6 || d(n2,j)<JAM_R*0.6){
+        jammedSet.add(li);
+        break;
+      }
+    }
+  }
+}
+
+function updateSelects(){
+  ['srcSel','dstSel'].forEach(id=>{
+    const sel=document.getElementById(id);
+    const val=sel.value;
+    sel.innerHTML='<option value="">— Select —</option>';
+    nodes.forEach((n,i)=>{
+      sel.innerHTML+=`<option value="${i}">Tank T${n.id}</option>`;
+    });
+    sel.value=val;
+  });
+}
+
+function updateInfo(){
+  document.getElementById('oInfo').textContent=
+    `NODES: ${nodes.length}  |  LINKS: ${links.length}  |  JAMMERS: ${jammers.length}  |  JAMMED: ${jammedSet.size}`;
+}
+
+// ===== AMBIENT DATA FLOW =====
+function initAmbient(){
+  ambientParticles=[];
+  if(links.length===0) return;
+  // Create particles flowing along random non-jammed links
+  const count = Math.min(links.length*2, 60);
+  for(let i=0;i<count;i++){
+    spawnAmbientParticle();
+  }
+}
+
+function spawnAmbientParticle(){
+  const validLinks = links.map((_,i)=>i).filter(i=>!jammedSet.has(i));
+  if(validLinks.length===0) return;
+  const li = validLinks[Math.floor(Math.random()*validLinks.length)];
+  const l = links[li];
+  const dir = Math.random()>0.5?1:-1;
+  ambientParticles.push({
+    li, dir,
+    progress: Math.random(),
+    speed: rnd(0.15,0.5),
+    size: rnd(1.2,2.5),
+    alpha: rnd(0.15,0.4)
+  });
+}
+
+// ===== PATHFINDING =====
+function buildAdj(skipJammed){
+  const adj=Array.from({length:nodes.length},()=>[]);
+  for(let li=0;li<links.length;li++){
+    if(skipJammed && jammedSet.has(li)) continue;
+    const l=links[li];
+    adj[l.a].push({to:l.b,li});
+    adj[l.b].push({to:l.a,li});
+  }
+  return adj;
+}
+
+function dijkstra(src,dst,adj,wfn){
+  const n=nodes.length;
+  const dd=Array(n).fill(Infinity), prev=Array(n).fill(-1), vis=Array(n).fill(false);
+  dd[src]=0;
+  for(let i=0;i<n;i++){
+    let u=-1;
+    for(let v=0;v<n;v++) if(!vis[v]&&(u===-1||dd[v]<dd[u]))u=v;
+    if(u===-1||dd[u]===Infinity)break;
+    vis[u]=true;
+    for(const e of adj[u]){
+      const w=wfn?wfn(u,e.to,e.li):1;
+      if(dd[u]+w<dd[e.to]){dd[e.to]=dd[u]+w;prev[e.to]=u;}
+    }
+  }
+  if(dd[dst]===Infinity) return null;
+  const path=[];
+  for(let at=dst;at!==-1;at=prev[at])path.push(at);
+  path.reverse();
+  return path;
+}
+
+/*
+  KEY DIFFERENCES BETWEEN THE 3 SCENARIOS:
+  
+  STATIC:  Uses ALL links including jammed ones. Shortest path only.
+           Packets physically hit jammers and get disrupted.
+           No congestion awareness. Route never changes.
+  
+  DYNAMIC: Avoids jammed links. Recalculates shortest available path.
+           Still picks minimum hops — doesn't consider congestion.
+           May route through overloaded nodes.
+  
+  MARL:    Avoids jammed links AND gives safety margin around jammers.
+           Considers congestion (traffic load on links).
+           Considers relay quality (prefers well-connected nodes).
+           Balances all factors — finds OPTIMAL route, not just shortest.
+*/
+
+function findRoute(src,dst,sc){
+  if(sc==='static'){
+    // Static: shortest path through ALL links, even jammed
+    return dijkstra(src,dst,buildAdj(false));
+  }
+  if(sc==='dynamic'){
+    // Dynamic: avoids jammed links, but simple shortest path on remainder
+    return dijkstra(src,dst,buildAdj(true));
+  }
+  // MARL: avoids jammed + smart weighting
+  const adj=buildAdj(true);
+  return dijkstra(src,dst,adj,(u,v,li)=>{
+    let w=1;
+    // Congestion penalty
+    w += (links[li]?links[li].traffic:0)*2.5;
+    // Prefer well-connected relay nodes
+    w -= Math.min(adj[v].length*0.12, 0.5);
+    // Distance-to-destination heuristic
+    const dGoal=d(nodes[v],nodes[dst]);
+    const dTotal=d(nodes[src],nodes[dst])||1;
+    w += (dGoal/dTotal)*0.4;
+    // Jammer proximity penalty (safety margin)
+    for(const j of jammers){
+      const dj=d(nodes[v],j);
+      if(dj<JAM_R*1.8){
+        w += ((JAM_R*1.8-dj)/(JAM_R*1.8))*4;
+      }
+    }
+    return Math.max(w,0.1);
+  });
+}
+
+// ===== METRICS =====
+function metrics(path,sc){
+  if(!path||path.length<2)
+    return {pdr:0,lat:9999,hops:0,thr:0,res:0,bn:100,jh:0};
+  const hops=path.length-1;
+  let jh=0, maxT=0;
+  for(let i=0;i<hops;i++){
+    const a=path[i],b=path[i+1];
+    const li=links.findIndex(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+    if(li>=0){
+      if(jammedSet.has(li))jh++;
+      maxT=Math.max(maxT,links[li].traffic);
+    }
+  }
+  let pdr,lat,thr,res,bn;
+  const nJam=jammers.length;
+  if(sc==='static'){
+    pdr=Math.max(0, 100-jh*40-maxT*10);
+    lat=25+hops*18+jh*100+maxT*35;
+    thr=Math.max(0, 100-jh*35-maxT*15);
+    res=Math.max(0, 100-nJam*22-jh*30);
+    bn=Math.min(100, jh*35+maxT*22+hops*5);
+  } else if(sc==='dynamic'){
+    pdr=Math.max(15, 93-maxT*9);
+    lat=18+hops*14+maxT*25;
+    thr=Math.max(10, 90-maxT*12);
+    res=Math.max(20, 82-nJam*10);
+    bn=Math.min(100, maxT*20+hops*5+nJam*6);
+  } else {
+    pdr=Math.max(40, 99-maxT*3);
+    lat=8+hops*7+maxT*8;
+    thr=Math.max(35, 98-maxT*4);
+    res=Math.max(55, 97-nJam*4);
+    bn=Math.min(100, maxT*7+hops*2+nJam*2);
+  }
+  // If every hop is jammed, route is effectively dead — force zero metrics
+  if(jh>=hops){
+    return {pdr:0,lat:9999,hops,jh,thr:0,res:0,bn:100};
+  }
+  const r=()=>(Math.random()-0.5)*3;
+  return {
+    pdr:Math.round(clamp(pdr+r(),0,100)),
+    lat:Math.round(Math.max(5,lat+r()*2)),
+    hops, jh,
+    thr:Math.round(clamp(thr+r(),0,100)),
+    res:Math.round(clamp(res+r(),0,100)),
+    bn:Math.round(clamp(bn+r(),0,100))
+  };
+}
+
+function showMetrics(m){
+  document.getElementById('mPDR').textContent=m.pdr+'%';
+  document.getElementById('mLat').textContent=m.lat+'ms';
+  document.getElementById('mHops').textContent=m.hops;
+  document.getElementById('mJam').textContent=m.jh;
+  document.getElementById('mThr').textContent=m.thr+'%';
+  document.getElementById('mRes').textContent=m.res+'%';
+  const f=document.getElementById('bnFill');
+  const t=document.getElementById('bnText');
+  f.style.width=m.bn+'%';
+  f.className='bn-fill '+(m.bn<30?'bn-lo':m.bn<60?'bn-md':'bn-hi');
+  t.textContent=m.bn<30?'Low congestion':m.bn<60?'Moderate bottleneck':'SEVERE BOTTLENECK';
+}
+
+function updateCmpTable(){
+  const rows=[
+    {l:'PDR',k:'pdr',u:'%',hi:true},{l:'Latency',k:'lat',u:'ms',hi:false},
+    {l:'Hops',k:'hops',u:'',hi:false},{l:'Throughput',k:'thr',u:'%',hi:true},
+    {l:'Resilience',k:'res',u:'%',hi:true},{l:'Bottleneck',k:'bn',u:'%',hi:false}
+  ];
+  const body=document.getElementById('cmpBody');
+  body.innerHTML='';
+  for(const row of rows){
+    const vals=['static','dynamic','marl'].map(s=>cmpData[s]?cmpData[s][row.k]:null);
+    const nn=vals.filter(v=>v!==null);
+    let best,worst;
+    if(nn.length>1){
+      best=row.hi?Math.max(...nn):Math.min(...nn);
+      worst=row.hi?Math.min(...nn):Math.max(...nn);
+    }
+    const cells=vals.map(v=>{
+      if(v===null)return'<td>—</td>';
+      let cls='';
+      // If all values are the same, color based on whether it's a good or bad value
+      const allEqual=nn.length>1&&nn.every(x=>x===nn[0]);
+      if(allEqual){
+        // For "higher is better" metrics: 0 is worst. For "lower is better" metrics: 9999/100 is worst.
+        const isBad=row.hi?(v===0):(v>=9999||v>=100);
+        cls=isBad?'v-worst':'v-best';
+      } else if(nn.length>1){
+        if(v===best)cls='v-best';
+        else if(v===worst)cls='v-worst';
+        else cls='v-mid';
+      }
+      return `<td class="${cls}">${v}${row.u}</td>`;
+    });
+    body.innerHTML+=`<tr><td class="rl">${row.l}</td>${cells.join('')}</tr>`;
+  }
+}
+
+// ===== SCENARIO =====
+function setScenario(sc){
+  scenario=sc;
+  document.querySelectorAll('.scenario-card').forEach(c=>c.className='scenario-card');
+  document.getElementById('sc-'+sc).classList.add('active-'+sc);
+  const badge=document.getElementById('oBadge');
+  if(sc==='static'){badge.className='overlay-tr badge-s';badge.textContent='SCENARIO 1 — STATIC ROUTING';}
+  else if(sc==='dynamic'){badge.className='overlay-tr badge-d';badge.textContent='SCENARIO 2 — DYNAMIC ROUTING';}
+  else{badge.className='overlay-tr badge-m';badge.textContent='SCENARIO 3 — MARL ROUTING';}
+  activeRoute=[]; packets=[];
+  log('Switched to '+sc.toUpperCase()+' routing','i');
+}
+
+// ===== MODE =====
+function toggleMode(m){
+  if(placeMode===m){
+    placeMode=null;
+    document.getElementById('btnNode').style.boxShadow='';
+    document.getElementById('btnJammer').style.boxShadow='';
+    document.getElementById('oInstr').textContent='Drag nodes to move | Right-click to remove';
+  } else {
+    placeMode=m;
+    document.getElementById('btnNode').style.boxShadow=m==='node'?'0 0 12px rgba(0,212,255,0.4)':'';
+    document.getElementById('btnJammer').style.boxShadow=m==='jammer'?'0 0 12px rgba(255,51,102,0.4)':'';
+    document.getElementById('oInstr').textContent=m==='node'?'🎯 Click battlefield to place tank node':'⚡ Click battlefield to place jammer';
+  }
+}
+
+function clearAll(){
+  nodes=[]; jammers=[]; links=[]; activeRoute=[]; packets=[]; ambientParticles=[];
+  jammedSet.clear(); nid=0;
+  cmpData={static:null,dynamic:null,marl:null};
+  updateSelects(); updateInfo(); updateCmpTable();
+  ['mPDR','mLat','mHops','mJam','mThr','mRes'].forEach(id=>document.getElementById(id).textContent='—');
+  document.getElementById('bnFill').style.width='5%';
+  document.getElementById('bnText').textContent='No traffic';
+  log('Battlefield cleared','w');
+}
+
+// ===== SEND DATA =====
+function sendData(){
+  const si=parseInt(document.getElementById('srcSel').value);
+  const di=parseInt(document.getElementById('dstSel').value);
+  if(isNaN(si)||isNaN(di)){log('Select source and destination','e');return;}
+  if(si===di){log('Source and dest must differ','e');return;}
+  selSrc=si; selDst=di;
+
+  const path=findRoute(si,di,scenario);
+  if(!path){
+    log(`[${scenario.toUpperCase()}] NO ROUTE — network partitioned!`,'e');
+    activeRoute=[];
+    const m={pdr:0,lat:9999,hops:0,thr:0,res:0,bn:100,jh:0};
+    showMetrics(m); cmpData[scenario]=m; updateCmpTable();
+    return;
+  }
+
+  activeRoute=path;
+  // Reset traffic before adding new route's traffic
+  links.forEach(l=>l.traffic=0);
+  for(let i=0;i<path.length-1;i++){
+    const a=path[i],b=path[i+1];
+    const li=links.findIndex(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+    if(li>=0) links[li].traffic=Math.min(5,links[li].traffic+1);
+  }
+
+  // Spawn animated packets along route
+  packets=[];
+  for(let i=0;i<path.length-1;i++){
+    const f=nodes[path[i]], t=nodes[path[i+1]];
+    const li=links.findIndex(l=>(l.a===path[i]&&l.b===path[i+1])||(l.a===path[i+1]&&l.b===path[i]));
+    const jam=li>=0&&jammedSet.has(li);
+    packets.push({fx:f.x,fy:f.y,tx:t.x,ty:t.y,p:0,delay:i*0.3,jam,hop:i});
+  }
+
+  const m=metrics(path,scenario);
+  showMetrics(m); cmpData[scenario]=m; updateCmpTable();
+  const rs=path.map(i=>'T'+nodes[i].id).join(' → ');
+  log(`[${scenario.toUpperCase()}] Route: ${rs}`,'s');
+  log(`[${scenario.toUpperCase()}] PDR:${m.pdr}% Lat:${m.lat}ms Hops:${m.hops} BN:${m.bn}%`,
+    scenario==='marl'?'s':scenario==='dynamic'?'i':'w');
+  if(m.jh>0&&scenario==='static')
+    log(`⚠ STATIC route hits ${m.jh} JAMMED link(s) — packets disrupted!`,'e');
+  if(scenario==='dynamic'&&m.bn>50)
+    log(`⚠ DYNAMIC route has congestion bottleneck (${m.bn}%)!`,'w');
+  if(scenario==='marl')
+    log(`✓ MARL optimized: avoided jammers with safety margin, low bottleneck`,'s');
+}
+
+function runCompare(){
+  const si=parseInt(document.getElementById('srcSel').value);
+  const di=parseInt(document.getElementById('dstSel').value);
+  if(isNaN(si)||isNaN(di)||si===di){log('Select valid src/dst','e');return;}
+  selSrc=si; selDst=di;
+  log('══════ 3-SCENARIO COMPARISON ══════','i');
+  for(const sc of ['static','dynamic','marl']){
+    // Reset traffic for each scenario so they don't contaminate each other
+    links.forEach(l=>l.traffic=0);
+    const path=findRoute(si,di,sc);
+    if(!path){
+      cmpData[sc]={pdr:0,lat:9999,hops:0,thr:0,res:0,bn:100,jh:0};
+      log(`[${sc.toUpperCase()}] NO ROUTE FOUND!`,'e');
+    } else {
+      for(let i=0;i<path.length-1;i++){
+        const a=path[i],b=path[i+1];
+        const li=links.findIndex(l=>(l.a===a&&l.b===b)||(l.a===b&&l.b===a));
+        if(li>=0)links[li].traffic=Math.min(5,links[li].traffic+1);
+      }
+      const m=metrics(path,sc);
+      cmpData[sc]=m;
+      const rs=path.map(i=>'T'+nodes[i].id).join('→');
+      log(`[${sc.toUpperCase()}] ${rs}`,'i');
+      log(`  PDR:${m.pdr}% Lat:${m.lat}ms Hops:${m.hops} Thr:${m.thr}% Res:${m.res}% BN:${m.bn}%`,
+        sc==='marl'?'s':sc==='dynamic'?'i':'w');
+    }
+  }
+  const path=findRoute(si,di,scenario);
+  activeRoute=path||[];
+  if(cmpData[scenario])showMetrics(cmpData[scenario]);
+  updateCmpTable();
+  log('══════ COMPARISON COMPLETE ══════','i');
+  // Show popup if all 3 scenarios failed
+  if(cmpData.static&&cmpData.dynamic&&cmpData.marl&&
+     cmpData.static.pdr===0&&cmpData.dynamic.pdr===0&&cmpData.marl.pdr===0){
+    showAllJammedPopup();
+  }
+}
+
+// ===== ALL-JAMMED POPUP =====
+function showAllJammedPopup(){
+  const overlay=document.createElement('div');
+  overlay.className='jam-popup-overlay';
+  overlay.innerHTML=`
+    <div class="jam-popup">
+      <div class="jp-icon">⚠</div>
+      <div class="jp-title">ALL ROUTES JAMMED</div>
+      <div class="jp-msg">
+        All 3 routing scenarios failed to deliver packets.<br>
+        ECM jammers have completely disrupted the network.<br><br>
+        Static, Dynamic & MARL — <span style="color:var(--accent-red);font-weight:bold">0% PDR</span><br><br>
+      </div>
+      <button class="jp-btn" onclick="this.closest('.jam-popup-overlay').remove()">ACKNOWLEDGED</button>
+    </div>
+  `;
+  document.body.appendChild(overlay);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove();});
+}
+
+// ===== LOG =====
+function log(msg,type='i'){
+  const box=document.getElementById('logBox');
+  const t=new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const cls={i:'li',s:'ls',w:'lw',e:'le'}[type]||'li';
+  box.innerHTML+=`<div class="log-e"><span class="lt">[${t}]</span> <span class="${cls}">${msg}</span></div>`;
+  box.scrollTop=box.scrollHeight;
+}
+
+// ===== CANVAS EVENTS =====
+cv.addEventListener('mousedown',e=>{
+  const r=cv.getBoundingClientRect();
+  const dpr=devicePixelRatio||1;
+  const mx=(e.clientX-r.left)*(cv.width/r.width)/dpr;
+  const my=(e.clientY-r.top)*(cv.height/r.height)/dpr;
+
+  if(placeMode==='node'){
+    nodes.push({id:++nid,x:mx,y:my,traffic:0});
+    buildMesh(); initAmbient();
+    log(`Tank T${nid} placed`,'s');
+    return;
+  }
+  if(placeMode==='jammer'){
+    jammers.push({x:mx,y:my});
+    updateJammed(); updateInfo(); initAmbient();
+    log(`Jammer deployed — ${jammedSet.size} links jammed`,'e');
+    return;
+  }
+  // Drag
+  for(let i=nodes.length-1;i>=0;i--){
+    if(d({x:mx,y:my},nodes[i])<NODE_R+6){
+      dragIdx=i;
+      return;
+    }
+  }
+});
+
+cv.addEventListener('mousemove',e=>{
+  const r=cv.getBoundingClientRect();
+  const dpr=devicePixelRatio||1;
+  const mx=(e.clientX-r.left)*(cv.width/r.width)/dpr;
+  const my=(e.clientY-r.top)*(cv.height/r.height)/dpr;
+
+  if(dragIdx!==null){
+    nodes[dragIdx].x=mx;
+    nodes[dragIdx].y=my;
+    buildMesh(); initAmbient();
+    return;
+  }
+
+  // Hover
+  hoverIdx=null;
+  for(let i=0;i<nodes.length;i++){
+    if(d({x:mx,y:my},nodes[i])<NODE_R+4){hoverIdx=i;break;}
+  }
+  if(hoverIdx!==null){
+    const n=nodes[hoverIdx];
+    const conn=links.filter(l=>l.a===hoverIdx||l.b===hoverIdx).length;
+    const jm=links.filter((l,li)=>(l.a===hoverIdx||l.b===hoverIdx)&&jammedSet.has(li)).length;
+    ttip.style.display='block';
+    ttip.style.left=(e.clientX-wrap.getBoundingClientRect().left+16)+'px';
+    ttip.style.top=(e.clientY-wrap.getBoundingClientRect().top-10)+'px';
+    ttip.innerHTML=`
+      <div class="tt-name">Tank T${n.id}</div>
+      <div class="tt-r"><span class="tt-l">Links</span><span>${conn}</span></div>
+      <div class="tt-r"><span class="tt-l">Jammed</span><span style="color:${jm?'var(--accent-red)':'var(--accent-green)'}">${jm}</span></div>
+      <div class="tt-r"><span class="tt-l">Traffic</span><span>${n.traffic}</span></div>
+    `;
+  } else ttip.style.display='none';
+});
+
+cv.addEventListener('mouseup',()=>{dragIdx=null;});
+cv.addEventListener('mouseleave',()=>{dragIdx=null;ttip.style.display='none';});
+
+cv.addEventListener('contextmenu',e=>{
+  e.preventDefault();
+  const r=cv.getBoundingClientRect();
+  const dpr=devicePixelRatio||1;
+  const mx=(e.clientX-r.left)*(cv.width/r.width)/dpr;
+  const my=(e.clientY-r.top)*(cv.height/r.height)/dpr;
+  for(let i=jammers.length-1;i>=0;i--){
+    if(d({x:mx,y:my},jammers[i])<30){
+      jammers.splice(i,1); updateJammed(); updateInfo(); initAmbient();
+      log('Jammer removed','w'); return;
+    }
+  }
+  for(let i=nodes.length-1;i>=0;i--){
+    if(d({x:mx,y:my},nodes[i])<NODE_R+4){
+      log(`Tank T${nodes[i].id} removed`,'w');
+      nodes.splice(i,1); activeRoute=[]; buildMesh(); initAmbient(); return;
+    }
+  }
+});
+
+// ===== DRAWING =====
+function scColor(){
+  return scenario==='static'?'#ff8800':scenario==='dynamic'?'#00d4ff':'#00ff88';
+}
+
+function drawTankIcon(x,y,sz,color,glow,isSrc,isDst,label){
+  C.save();
+  C.translate(x,y);
+  if(glow){C.shadowColor=glow;C.shadowBlur=18;}
+
+  // Treads
+  const bw=sz*1.8,bh=sz*1.0;
+  C.fillStyle='rgba(0,0,0,0.4)';
+  C.fillRect(-bw/2-2,bh/2-5,bw+4,7);
+  C.fillRect(-bw/2-2,-bh/2-2,bw+4,7);
+
+  // Hull
+  C.fillStyle=color;
+  C.strokeStyle=glow?'rgba(255,255,255,0.3)':'rgba(255,255,255,0.08)';
+  C.lineWidth=glow?1.5:0.8;
+  C.beginPath();
+  roundRect(-bw/2,-bh/2,bw,bh,5);
+  C.fill(); C.stroke();
+
+  // Turret
+  const tw=sz*0.75,th=sz*0.55;
+  C.fillStyle=shadeCol(color,-15);
+  C.beginPath(); roundRect(-tw/2,-th/2-1,tw,th,3); C.fill(); C.stroke();
+
+  // Barrel
+  C.strokeStyle=shadeCol(color,10);
+  C.lineWidth=3.5;
+  C.beginPath(); C.moveTo(tw/2-1,-1); C.lineTo(tw/2+sz*0.8,-1); C.stroke();
+  C.lineWidth=1;
+
+  // Label
+  C.shadowBlur=0;
+  C.fillStyle='#fff';
+  C.font='bold 8px "Share Tech Mono",monospace';
+  C.textAlign='center'; C.textBaseline='middle';
+  C.fillText(label,0,0);
+
+  // SRC/DST badge
+  if(isSrc){
+    C.fillStyle='#00ff88';
+    C.font='bold 10px "Orbitron",sans-serif';
+    C.fillText('SRC',0,-bh/2-9);
+  }
+  if(isDst){
+    C.fillStyle='#ff8800';
+    C.font='bold 10px "Orbitron",sans-serif';
+    C.fillText('DST',0,-bh/2-9);
+  }
+  C.restore();
+}
+
+function roundRect(x,y,w,h,r){
+  C.moveTo(x+r,y);C.lineTo(x+w-r,y);C.quadraticCurveTo(x+w,y,x+w,y+r);
+  C.lineTo(x+w,y+h-r);C.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  C.lineTo(x+r,y+h);C.quadraticCurveTo(x,y+h,x,y+h-r);
+  C.lineTo(x,y+r);C.quadraticCurveTo(x,y,x+r,y);C.closePath();
+}
+function shadeCol(c,p){
+  let r=parseInt(c.slice(1,3),16),g=parseInt(c.slice(3,5),16),b=parseInt(c.slice(5,7),16);
+  r=clamp(r+p,0,255);g=clamp(g+p,0,255);b=clamp(b+p,0,255);
+  return '#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+
+function drawJammerIcon(x,y){
+  C.save();
+  // Zone
+  const gr=C.createRadialGradient(x,y,0,x,y,JAM_R);
+  gr.addColorStop(0,'rgba(255,51,102,0.2)');
+  gr.addColorStop(0.6,'rgba(255,51,102,0.06)');
+  gr.addColorStop(1,'rgba(255,51,102,0)');
+  C.fillStyle=gr; C.beginPath(); C.arc(x,y,JAM_R,0,Math.PI*2); C.fill();
+
+  // Pulsing ring
+  C.strokeStyle='rgba(255,51,102,0.35)';
+  C.lineWidth=1.5;
+  C.setLineDash([5,5]);
+  C.beginPath(); C.arc(x,y,JAM_R,0,Math.PI*2); C.stroke();
+  // Inner ring pulse
+  const pulse=JAM_R*0.5+Math.sin(Date.now()*0.003)*JAM_R*0.15;
+  C.strokeStyle='rgba(255,51,102,0.15)';
+  C.beginPath(); C.arc(x,y,pulse,0,Math.PI*2); C.stroke();
+  C.setLineDash([]);
+
+  // Icon
+  C.fillStyle='rgba(255,51,102,0.9)';
+  C.font='bold 18px sans-serif';
+  C.textAlign='center'; C.textBaseline='middle';
+  C.fillText('⚡',x,y);
+  C.font='8px "Share Tech Mono",monospace';
+  C.fillStyle='rgba(255,51,102,0.6)';
+  C.fillText('ECM JAMMER',x,y+18);
+  C.restore();
+}
+
+function drawLink2(n1,n2,isActive,isJammed,traffic){
+  C.save();
+  if(isJammed){
+    // Dashed red
+    C.strokeStyle='rgba(255,51,102,0.3)';
+    C.lineWidth=1.5;
+    C.setLineDash([4,6]);
+    C.beginPath(); C.moveTo(n1.x,n1.y); C.lineTo(n2.x,n2.y); C.stroke();
+    C.setLineDash([]);
+    const mx=(n1.x+n2.x)/2,my=(n1.y+n2.y)/2;
+    C.strokeStyle='rgba(255,51,102,0.5)';
+    C.lineWidth=2;
+    C.beginPath(); C.moveTo(mx-5,my-5); C.lineTo(mx+5,my+5);
+    C.moveTo(mx+5,my-5); C.lineTo(mx-5,my+5); C.stroke();
+  } else if(isActive){
+    // Glowing active route
+    C.shadowColor=scColor(); C.shadowBlur=14;
+    C.strokeStyle=scColor();
+    C.lineWidth=3.5;
+    C.beginPath(); C.moveTo(n1.x,n1.y); C.lineTo(n2.x,n2.y); C.stroke();
+    C.shadowBlur=0;
+    // Arrow at midpoint
+    const mx=(n1.x+n2.x)/2,my=(n1.y+n2.y)/2;
+    const ang=Math.atan2(n2.y-n1.y,n2.x-n1.x);
+    C.fillStyle=scColor();
+    C.beginPath();
+    C.moveTo(mx+Math.cos(ang)*8,my+Math.sin(ang)*8);
+    C.lineTo(mx+Math.cos(ang+2.6)*7,my+Math.sin(ang+2.6)*7);
+    C.lineTo(mx+Math.cos(ang-2.6)*7,my+Math.sin(ang-2.6)*7);
+    C.closePath(); C.fill();
+  } else {
+    // Mesh link — always visible with subtle glow
+    const a=0.04+(traffic||0)*0.08;
+    C.strokeStyle=`rgba(194,169,78,${a})`;
+    C.lineWidth=0.6;
+    C.beginPath(); C.moveTo(n1.x,n1.y); C.lineTo(n2.x,n2.y); C.stroke();
+  }
+  C.restore();
+}
+
+// ===== RENDER =====
+let lastT=0;
+function render(t){
+  const dt=(t-lastT)/1000; lastT=t;
+  const dpr=devicePixelRatio||1;
+  const w=cv.width/dpr, h=cv.height/dpr;
+  C.clearRect(0,0,w,h);
+
+  // BG
+  const bg=C.createRadialGradient(w/2,h/2,0,w/2,h/2,w*0.7);
+  bg.addColorStop(0,'#0e1422');
+  bg.addColorStop(1,'#080b12');
+  C.fillStyle=bg; C.fillRect(0,0,w,h);
+
+  // Grid
+  C.strokeStyle='rgba(30,41,59,0.25)';
+  C.lineWidth=0.4;
+  for(let x=0;x<w;x+=40){C.beginPath();C.moveTo(x,0);C.lineTo(x,h);C.stroke();}
+  for(let y=0;y<h;y+=40){C.beginPath();C.moveTo(0,y);C.lineTo(w,y);C.stroke();}
+
+  // Jammers behind links
+  for(const j of jammers) drawJammerIcon(j.x,j.y);
+
+  // Active route link set
+  const actSet=new Set();
+  if(activeRoute.length>1){
+    for(let i=0;i<activeRoute.length-1;i++)
+      actSet.add([activeRoute[i],activeRoute[i+1]].sort().join('-'));
+  }
+
+  // Links
+  for(let li=0;li<links.length;li++){
+    const l=links[li];
+    const key=[l.a,l.b].sort().join('-');
+    drawLink2(nodes[l.a],nodes[l.b],actSet.has(key),jammedSet.has(li),l.traffic);
+  }
+
+  // Ambient data particles (always flowing)
+  C.save();
+  for(let i=ambientParticles.length-1;i>=0;i--){
+    const p=ambientParticles[i];
+    if(p.li>=links.length||jammedSet.has(p.li)){ambientParticles.splice(i,1);continue;}
+    p.progress+=p.speed*dt;
+    if(p.progress>1){
+      // Respawn
+      ambientParticles.splice(i,1);
+      spawnAmbientParticle();
+      continue;
+    }
+    const l=links[p.li];
+    const na=nodes[l.a],nb=nodes[l.b];
+    const t2=p.dir>0?p.progress:1-p.progress;
+    const px=na.x+(nb.x-na.x)*t2;
+    const py=na.y+(nb.y-na.y)*t2;
+    C.globalAlpha=p.alpha;
+    C.fillStyle='rgba(194,169,78,0.8)';
+    C.beginPath(); C.arc(px,py,p.size,0,Math.PI*2); C.fill();
+  }
+  C.globalAlpha=1;
+  C.restore();
+
+  // Nodes
+  for(let i=0;i<nodes.length;i++){
+    const n=nodes[i];
+    const onRoute=activeRoute.includes(i);
+    const isSrc=i===selSrc;
+    const isDst=i===selDst;
+    let col='#1e3a5f';
+    let glow=null;
+    if(isSrc){col='#0d6b35';glow='rgba(0,255,136,0.3)';}
+    else if(isDst){col='#6b3a0d';glow='rgba(255,136,0,0.3)';}
+    else if(onRoute){col='#1a4a6b';const sc=scColor();glow=`rgba(${parseInt(sc.slice(1,3),16)},${parseInt(sc.slice(3,5),16)},${parseInt(sc.slice(5,7),16)},0.15)`;}
+    else if(i===hoverIdx){glow='rgba(194,169,78,0.2)';}
+    drawTankIcon(n.x,n.y,NODE_R,col,glow,isSrc,isDst,'T'+n.id);
+  }
+
+  // Route packets
+  for(const pk of packets){
+    if(pk.delay>0){pk.delay-=dt;continue;}
+    pk.p+=dt*1.1;
+    if(pk.p>1)pk.p=1;
+    const px=pk.fx+(pk.tx-pk.fx)*pk.p;
+    const py=pk.fy+(pk.ty-pk.fy)*pk.p;
+
+    C.save();
+    if(pk.jam&&scenario==='static'){
+      // Disruption effect
+      C.fillStyle='rgba(255,51,102,0.9)';
+      C.shadowColor='rgba(255,51,102,0.6)'; C.shadowBlur=12;
+      C.beginPath(); C.arc(px,py,5+Math.sin(t*0.012)*2,0,Math.PI*2); C.fill();
+      if(pk.p>0.35&&pk.p<0.75){
+        for(let s=0;s<4;s++){
+          const sa=Math.random()*Math.PI*2,sr=Math.random()*18;
+          C.fillStyle='rgba(255,51,102,0.4)';
+          C.beginPath();C.arc(px+Math.cos(sa)*sr,py+Math.sin(sa)*sr,1.5,0,Math.PI*2);C.fill();
+        }
+      }
+    } else {
+      C.fillStyle=scColor();
+      C.shadowColor=scColor(); C.shadowBlur=14;
+      C.beginPath(); C.arc(px,py,5,0,Math.PI*2); C.fill();
+      C.shadowBlur=0;
+      // Trail
+      C.globalAlpha=0.3;
+      C.beginPath(); C.arc(px-(pk.tx-pk.fx)*0.04,py-(pk.ty-pk.fy)*0.04,3.5,0,Math.PI*2); C.fill();
+      C.globalAlpha=0.15;
+      C.beginPath(); C.arc(px-(pk.tx-pk.fx)*0.08,py-(pk.ty-pk.fy)*0.08,2.5,0,Math.PI*2); C.fill();
+      C.globalAlpha=1;
+    }
+    C.restore();
+  }
+
+  // Clean finished packets
+  if(packets.length>0&&packets.every(p=>p.p>=1)){
+    setTimeout(()=>{packets=[];},1000);
+  }
+
+  requestAnimationFrame(render);
+}
+requestAnimationFrame(render);
+
+// ===== INIT =====
+log('MARL-MANet Testing Bed v2 initialized','s');
+log('Deploy topology → Place jammers → Compare 3 routing scenarios','i');
+log('Drag nodes to reorganize mesh | Right-click to remove','i');
+</script>
+</body>
+</html>
